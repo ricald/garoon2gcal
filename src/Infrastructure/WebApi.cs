@@ -12,9 +12,15 @@ namespace Garoon2GCal.Infrastructure
     public static class WebApi
     {
         /// <summary>
-        /// HTTP リクエストを送り、レスポンス本文を文字列で返す。
-        /// HTTP エラー時は WebApiException を投げる。
+        /// HTTP リクエストを送り、応答の本文を文字列で返す。
+        /// HTTP エラー(4xx/5xx)や接続失敗の場合は WebApiException を投げる。
         /// </summary>
+        /// <param name="method">HTTP メソッド(GET / POST / PUT / DELETE)</param>
+        /// <param name="url">呼び出す URL</param>
+        /// <param name="headers">追加のヘッダ(不要なら null)</param>
+        /// <param name="body">送信する本文(送らない場合は null)</param>
+        /// <param name="contentType">本文の種類(body が null なら未使用)</param>
+        /// <returns>応答の本文</returns>
         public static string Request(string method, string url, Dictionary<string, string> headers, string body, string contentType)
         {
             var request = (HttpWebRequest)WebRequest.Create(url);
@@ -68,7 +74,11 @@ namespace Garoon2GCal.Infrastructure
             }
         }
 
-        /// <summary>キーと値を application/x-www-form-urlencoded 形式に変換する</summary>
+        /// <summary>
+        /// キーと値を application/x-www-form-urlencoded 形式(a=b&amp;c=d)に変換する。
+        /// </summary>
+        /// <param name="values">変換するキーと値</param>
+        /// <returns>変換した文字列</returns>
         public static string FormEncode(Dictionary<string, string> values)
         {
             var builder = new StringBuilder();
@@ -87,7 +97,11 @@ namespace Garoon2GCal.Infrastructure
             return builder.ToString();
         }
 
-        /// <summary>ログ用にレスポンス本文を1行・300文字以内に丸める</summary>
+        /// <summary>
+        /// ログ用に応答の本文を1行・300文字以内に丸める。
+        /// </summary>
+        /// <param name="text">丸める文字列(null でもよい)</param>
+        /// <returns>丸めた文字列</returns>
         public static string Shorten(string text)
         {
             if (text == null)
@@ -104,6 +118,11 @@ namespace Garoon2GCal.Infrastructure
             return singleLine;
         }
 
+        /// <summary>
+        /// 応答の本文を UTF-8 の文字列として読み取る。
+        /// </summary>
+        /// <param name="response">読み取り元の応答</param>
+        /// <returns>本文。空の場合は空文字</returns>
         private static string ReadBody(HttpWebResponse response)
         {
             Stream stream = response.GetResponseStream();
@@ -122,6 +141,12 @@ namespace Garoon2GCal.Infrastructure
     /// <summary>HTTP エラー(4xx/5xx・接続失敗)を表す例外</summary>
     public class WebApiException : Exception
     {
+        /// <summary>
+        /// エラーの内容を受け取る。
+        /// </summary>
+        /// <param name="statusCode">HTTP ステータスコード(接続失敗は 0)</param>
+        /// <param name="responseBody">エラー応答の本文</param>
+        /// <param name="message">エラーメッセージ</param>
         public WebApiException(int statusCode, string responseBody, string message)
             : base(message)
         {

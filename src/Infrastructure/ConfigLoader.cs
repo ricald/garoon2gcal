@@ -10,6 +10,13 @@ namespace Garoon2GCal.Infrastructure
     /// </summary>
     public static class ConfigLoader
     {
+        /// <summary>
+        /// config.json を読み込んで内容を検証し、AppConfig に変換する。
+        /// ファイルが無い・形式が壊れている・必須項目が無い場合は、
+        /// 直し方が分かるメッセージ付きのエラーにする。
+        /// </summary>
+        /// <param name="path">config.json のパス</param>
+        /// <returns>読み込んだ設定</returns>
         public static AppConfig Load(string path)
         {
             if (!File.Exists(path))
@@ -46,6 +53,12 @@ namespace Garoon2GCal.Infrastructure
             return config;
         }
 
+        /// <summary>
+        /// 必須項目を取り出す。設定されていなければエラーにする。
+        /// </summary>
+        /// <param name="root">config.json の解析結果</param>
+        /// <param name="key">項目名</param>
+        /// <returns>設定された値</returns>
         private static string Required(Dictionary<string, object> root, string key)
         {
             string value = Json.GetString(root, key);
@@ -57,6 +70,13 @@ namespace Garoon2GCal.Infrastructure
             return value;
         }
 
+        /// <summary>
+        /// 任意項目を取り出す。設定されていなければ既定値を返す。
+        /// </summary>
+        /// <param name="root">config.json の解析結果</param>
+        /// <param name="key">項目名</param>
+        /// <param name="defaultValue">設定されていない場合に使う値</param>
+        /// <returns>設定された値、または既定値</returns>
         private static string Optional(Dictionary<string, object> root, string key, string defaultValue)
         {
             string value = Json.GetString(root, key);
@@ -68,7 +88,14 @@ namespace Garoon2GCal.Infrastructure
             return value;
         }
 
-        /// <summary>キー自体が無ければ既定値。空文字の指定は「空」として尊重する(ログ出力なし等)</summary>
+        /// <summary>
+        /// 任意項目を取り出す。キー自体が無ければ既定値を返すが、
+        /// 空文字が明示されている場合は「空」として尊重する(ログ出力なし等)。
+        /// </summary>
+        /// <param name="root">config.json の解析結果</param>
+        /// <param name="key">項目名</param>
+        /// <param name="defaultValue">キーが無い場合に使う値</param>
+        /// <returns>設定された値(空文字を含む)、または既定値</returns>
         private static string OptionalAllowEmpty(Dictionary<string, object> root, string key, string defaultValue)
         {
             if (!root.ContainsKey(key))
@@ -79,6 +106,14 @@ namespace Garoon2GCal.Infrastructure
             return Json.GetString(root, key) ?? string.Empty;
         }
 
+        /// <summary>
+        /// 任意の true/false 項目を取り出す。設定されていなければ既定値を返し、
+        /// true/false 以外が書かれていればエラーにする。
+        /// </summary>
+        /// <param name="root">config.json の解析結果</param>
+        /// <param name="key">項目名</param>
+        /// <param name="defaultValue">設定されていない場合に使う値</param>
+        /// <returns>設定された値、または既定値</returns>
         private static bool OptionalBool(Dictionary<string, object> root, string key, bool defaultValue)
         {
             object value;
@@ -95,6 +130,14 @@ namespace Garoon2GCal.Infrastructure
             throw new InvalidOperationException("config.json の \"" + key + "\" は true か false で指定してください。");
         }
 
+        /// <summary>
+        /// 任意の数値項目を取り出す。設定されていなければ既定値を返し、
+        /// 正の整数以外が書かれていればエラーにする。
+        /// </summary>
+        /// <param name="root">config.json の解析結果</param>
+        /// <param name="key">項目名</param>
+        /// <param name="defaultValue">設定されていない場合に使う値</param>
+        /// <returns>設定された値、または既定値</returns>
         private static int OptionalInt(Dictionary<string, object> root, string key, int defaultValue)
         {
             string value = Json.GetString(root, key);

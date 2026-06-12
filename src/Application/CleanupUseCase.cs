@@ -15,6 +15,11 @@ namespace Garoon2GCal.Application
         private readonly ILogger logger;
         private List<SyncedEvent> targets;
 
+        /// <summary>
+        /// クリーンアップに必要な部品を受け取る。
+        /// </summary>
+        /// <param name="calendar">同期先(Google カレンダー)への読み書きの窓口</param>
+        /// <param name="logger">ログの出力先</param>
         public CleanupUseCase(ICalendarRepository calendar, ILogger logger)
         {
             this.calendar = calendar;

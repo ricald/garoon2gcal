@@ -23,6 +23,11 @@ namespace Garoon2GCal
         private const int ExitPartialFailure = 1;
         private const int ExitFatal = 2;
 
+        /// <summary>
+        /// プログラムの入口。設定とログの準備をして、引数に応じた処理へ振り分ける。
+        /// </summary>
+        /// <param name="args">コマンドライン引数(--auth / --cleanup / なし)</param>
+        /// <returns>終了コード(0=成功 / 1=一部失敗 / 2=実行不能)</returns>
         private static int Main(string[] args)
         {
             // .NET Framework 4.x の既定設定が古い環境でも TLS 1.2 で接続できるようにする
@@ -32,29 +37,15 @@ namespace Garoon2GCal
             // 設定・トークン・ログはすべて exe と同じフォルダを基準にする
             string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
 
-            AppConfig config;
-            try
+            AppConfig config = LoadConfigOrNull(baseDirectory);
+            if (config == null)
             {
-                config = ConfigLoader.Load(Path.Combine(baseDirectory, "config.json"));
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine("[ERROR] " + ex.Message);
                 return ExitFatal;
             }
 
-            ILogger logger;
-            try
+            ILogger logger = CreateLoggerOrNull(config, baseDirectory);
+            if (logger == null)
             {
-                // logDirectory が空文字の場合はファイル出力なし(標準出力のみ)
-                string logDirectory = string.IsNullOrEmpty(config.LogDirectory)
-                    ? null
-                    : Path.Combine(baseDirectory, config.LogDirectory);
-                logger = new ConsoleFileLogger(logDirectory);
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine("[ERROR] ログフォルダを作成できませんでした: " + ex.Message);
                 return ExitFatal;
             }
 
@@ -76,6 +67,53 @@ namespace Garoon2GCal
             return RunSync(config, authenticator, logger);
         }
 
+        /// <summary>
+        /// config.json を読み込む。失敗した場合はエラーを表示して null を返す。
+        /// </summary>
+        /// <param name="baseDirectory">exe のあるフォルダ</param>
+        /// <returns>読み込んだ設定。失敗した場合は null</returns>
+        private static AppConfig LoadConfigOrNull(string baseDirectory)
+        {
+            try
+            {
+                return ConfigLoader.Load(Path.Combine(baseDirectory, "config.json"));
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine("[ERROR] " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// ロガーを準備する。失敗した場合はエラーを表示して null を返す。
+        /// </summary>
+        /// <param name="config">読み込み済みの設定</param>
+        /// <param name="baseDirectory">exe のあるフォルダ</param>
+        /// <returns>準備できたロガー。失敗した場合は null</returns>
+        private static ILogger CreateLoggerOrNull(AppConfig config, string baseDirectory)
+        {
+            try
+            {
+                // logDirectory が空文字の場合はファイル出力なし(標準出力のみ)
+                string logDirectory = string.IsNullOrEmpty(config.LogDirectory)
+                    ? null
+                    : Path.Combine(baseDirectory, config.LogDirectory);
+                return new ConsoleFileLogger(logDirectory);
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine("[ERROR] ログフォルダを作成できませんでした: " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// --auth: ブラウザで Google の認可を行い、認可情報を保存する。
+        /// </summary>
+        /// <param name="authenticator">Google 認可の処理担当</param>
+        /// <param name="logger">ログの出力先</param>
+        /// <returns>終了コード</returns>
         private static int RunAuthorization(GoogleAuthenticator authenticator, ILogger logger)
         {
             try
@@ -91,6 +129,13 @@ namespace Garoon2GCal
             }
         }
 
+        /// <summary>
+        /// --cleanup: このツールが Google に登録した予定を、件数の確認後にすべて削除する。
+        /// </summary>
+        /// <param name="config">読み込み済みの設定</param>
+        /// <param name="authenticator">Google 認可の処理担当</param>
+        /// <param name="logger">ログの出力先</param>
+        /// <returns>終了コード</returns>
         private static int RunCleanup(AppConfig config, GoogleAuthenticator authenticator, ILogger logger)
         {
             try
@@ -124,6 +169,13 @@ namespace Garoon2GCal
             }
         }
 
+        /// <summary>
+        /// 引数なし: 1サイクル分の同期を実行する。
+        /// </summary>
+        /// <param name="config">読み込み済みの設定</param>
+        /// <param name="authenticator">Google 認可の処理担当</param>
+        /// <param name="logger">ログの出力先</param>
+        /// <returns>終了コード</returns>
         private static int RunSync(AppConfig config, GoogleAuthenticator authenticator, ILogger logger)
         {
             try

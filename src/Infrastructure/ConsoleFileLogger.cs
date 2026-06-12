@@ -13,6 +13,10 @@ namespace Garoon2GCal.Infrastructure
     {
         private readonly string logFilePath;
 
+        /// <summary>
+        /// ログの出力先を準備する。
+        /// </summary>
+        /// <param name="logDirectory">ログファイルの出力先フォルダ。null ならファイル出力なし</param>
         public ConsoleFileLogger(string logDirectory)
         {
             if (string.IsNullOrEmpty(logDirectory))
@@ -25,16 +29,30 @@ namespace Garoon2GCal.Infrastructure
             this.logFilePath = Path.Combine(logDirectory, "sync_" + DateTime.Now.ToString("yyyy-MM-dd") + ".log");
         }
 
+        /// <summary>
+        /// 通常の情報ログを出力する。
+        /// </summary>
+        /// <param name="message">出力する文章</param>
         public void Info(string message)
         {
             this.Write("INFO ", message, Console.Out);
         }
 
+        /// <summary>
+        /// エラーログを出力する(コンソールはエラー出力へ)。
+        /// </summary>
+        /// <param name="message">出力する文章</param>
         public void Error(string message)
         {
             this.Write("ERROR", message, Console.Error);
         }
 
+        /// <summary>
+        /// 日時とレベルを付けた1行を、コンソールとログファイルの両方へ書き出す。
+        /// </summary>
+        /// <param name="level">ログレベルの表示(INFO / ERROR)</param>
+        /// <param name="message">出力する文章</param>
+        /// <param name="console">コンソール側の出力先(標準出力 or エラー出力)</param>
         private void Write(string level, string message, TextWriter console)
         {
             string line = string.Format("{0:yyyy-MM-dd HH:mm:ss} [{1}] {2}", DateTime.Now, level, message);
