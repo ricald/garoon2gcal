@@ -1,0 +1,11 @@
+{
+    "garoonBaseUrl": "https://YOUR-GAROON-SERVER/cgi-bin/cbgrn/grn.cgi",
+    "garoonUserName": "GAROON_LOGIN_NAME",
+    "garoonPassword": "GAROON_PASSWORD",
+    "googleClientId": "GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+    "googleClientSecret": "GOOGLE_CLIENT_SECRET",
+    "googleCalendarId": "primary",
+    "syncRangeDays": 90,
+    "deleteEventsOutsideSyncRange": false,
+    "logDirectory": "logs"
+}

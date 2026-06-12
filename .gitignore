@@ -1,0 +1,12 @@
+# ===== 認証情報・実行時生成物(絶対に GitHub へ上げない) =====
+config.json
+token.json
+logs/
+bin/
+
+# ===== 参考用の旧ソース(シークレット入りのため管理対象外) =====
+legacy/
+
+# ===== OS が作る不要ファイル =====
+.DS_Store
+Thumbs.db
