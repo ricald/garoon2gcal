@@ -1,5 +1,7 @@
 # garoon2gcal — Garoon → Google カレンダー同期ツール
 
+[![build](https://github.com/ricald/garoon2gcal/actions/workflows/build.yml/badge.svg)](https://github.com/ricald/garoon2gcal/actions/workflows/build.yml)
+
 サイボウズ Garoon(オンプレミス版)の自分の予定を、個人の Google カレンダーへ
 一方向(Garoon → Google)で同期するコマンドラインツールです。
 
@@ -16,10 +18,16 @@
 
 ## セットアップ手順(初回のみ)
 
-### 1. ビルド
+### 1. ツールの入手
 
-`build.bat` をダブルクリック(またはコマンドプロンプトで実行)します。
-成功すると `bin\garoon2gcal.exe` が作られます。
+**かんたんな方法(おすすめ)**:
+[Releases ページ](https://github.com/ricald/garoon2gcal/releases) から最新の ZIP を
+ダウンロードして、好きなフォルダに展開します。`garoon2gcal.exe` と `config.json` が
+入っているので、そのまま手順2へ進んでください。
+
+**自分でビルドする方法**:
+このリポジトリを取得して `build.bat` をダブルクリック(またはコマンドプロンプトで実行)します。
+成功すると `bin\garoon2gcal.exe` が作られます。Windows 標準の機能だけでビルドできます。
 
 ### 2. Google OAuth クライアントの作成(無料)
 
@@ -42,7 +50,7 @@
 
 ### 3. 設定ファイルの記入
 
-`bin\config.json` をメモ帳などで開き、次の項目を記入します。
+`garoon2gcal.exe` と同じフォルダにある `config.json` をメモ帳などで開き、次の項目を記入します。
 
 | 項目 | 内容 |
 |---|---|
@@ -64,11 +72,11 @@
 コマンドプロンプトで次を実行します。
 
 ```
-bin\garoon2gcal.exe --auth
+garoon2gcal.exe --auth
 ```
 
 ブラウザが開くので、同期先の Google アカウントでログインして許可してください。
-完了すると `bin\token.json` が作られ、以後の認可は自動で行われます。
+完了すると同じフォルダに `token.json` が作られ、以後の認可は自動で行われます。
 
 > 初回は「このアプリは Google で確認されていません」という警告が表示されることがあります。
 > 手順2で自分自身が作成したアプリなので、「詳細」→「(安全でないページに)移動」で
@@ -77,7 +85,7 @@ bin\garoon2gcal.exe --auth
 ## 普段の使い方
 
 ```
-bin\garoon2gcal.exe
+garoon2gcal.exe
 ```
 
 これだけで1サイクル分の同期(新規登録・更新・削除)を行って終了します。
@@ -107,7 +115,7 @@ bin\garoon2gcal.exe
 まっさらな状態に戻せます。同期をやり直したい時などに使ってください。
 
 ```
-bin\garoon2gcal.exe --cleanup
+garoon2gcal.exe --cleanup
 ```
 
 削除対象の件数が表示され、`y` を入力した場合のみ実行されます。
@@ -122,11 +130,11 @@ bin\garoon2gcal.exe --cleanup
 管理者権限のコマンドプロンプトで次を実行します(パスは実際の場所に置き換え)。
 
 ```
-schtasks /Create /TN "garoon2gcal" /TR "C:\path\to\garoon2gcal\bin\garoon2gcal.exe" /SC HOURLY /F
+schtasks /Create /TN "garoon2gcal" /TR "C:\path\to\garoon2gcal\garoon2gcal.exe" /SC HOURLY /F
 ```
 
 画面から設定する場合は「タスクスケジューラ」→「基本タスクの作成」で
-`bin\garoon2gcal.exe` を指定し、トリガーを「毎日」+「1時間ごとに繰り返し」にしてください。
+`garoon2gcal.exe` を指定し、トリガーを「毎日」+「1時間ごとに繰り返し」にしてください。
 
 ## 同期の仕組み
 
@@ -143,7 +151,7 @@ schtasks /Create /TN "garoon2gcal" /TR "C:\path\to\garoon2gcal\bin\garoon2gcal.e
 ## うまく動かないとき
 
 - **「Google の認可が無効になっています」と出る**
-  → `bin\garoon2gcal.exe --auth` を実行して再認可してください。
+  → `garoon2gcal.exe --auth` を実行して再認可してください。
   頻繁に起きる場合は、Google Cloud Console の OAuth 同意画面が「テスト」状態のままの
   可能性があります(テスト状態の認可は7日で失効します)。「本番」に変更してください。
 - **「Garoon から予定を取得できませんでした」と出る**
@@ -158,6 +166,9 @@ schtasks /Create /TN "garoon2gcal" /TR "C:\path\to\garoon2gcal\bin\garoon2gcal.e
 - 設定の見本はプレースホルダのみの `config.sample.json` を使ってください
 - ビルドは Windows 標準の csc.exe(C# 5 構文・.NET Framework 4.8)で行う前提です。
   新しい C# 構文や NuGet パッケージは使えません
+- テストは `test.bat` で実行できます(すべて成功すると終了コード 0)
+- main への push ごとに GitHub Actions がビルドとテストを実行します。
+  `v1.0.0` 形式のタグを push すると、配布用 ZIP が Releases に自動公開されます
 
 ## ライセンス
 

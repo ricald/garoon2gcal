@@ -1,0 +1,53 @@
+# push のたびに Windows 上でビルドとテストを実行する。
+# v1.0.0 のようなタグを push すると、配布用 ZIP を Releases ページに自動公開する。
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build
+        shell: cmd
+        run: call build.bat
+
+      - name: Test
+        shell: cmd
+        run: call test.bat
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item bin/garoon2gcal.exe package/
+          Copy-Item config.sample.json package/config.json
+          Copy-Item README.md package/
+          Copy-Item LICENSE package/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: garoon2gcal
+          path: package/*
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zipName = "garoon2gcal-" + $env:GITHUB_REF_NAME + ".zip"
+          Compress-Archive -Path package/* -DestinationPath $zipName
+          gh release create $env:GITHUB_REF_NAME $zipName --title $env:GITHUB_REF_NAME --generate-notes
